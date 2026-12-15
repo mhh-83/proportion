@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کارگاه دستورهای جادویی: نسبت و تناسب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-workshop: #fdf8ee;
+      --ink-main: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: var(--bg-workshop);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(251, 191, 36, 0.16) 0%, transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10) 0%, transparent 40%);
+      color: var(--ink-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Lalezar', 'Vazirmatn', cursive, sans-serif;
+    }
+
+    .game-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.2s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    .game-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* نمایش استاندارد کسر به صورت صورت و مخرج زیر هم با خط کسری */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-weight: 800;
+      margin: 0 0.2rem;
+    }
+
+    .math-frac .num {
+      padding: 0 0.35rem 0.15rem;
+      border-bottom: 2px solid currentColor;
+      width: 100%;
+      text-align: center;
+    }
+
+    .math-frac .den {
+      padding: 0.15rem 0.35rem 0;
+      width: 100%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="app" class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- هدر ساده با انتخاب آزاد ۴ نوع تمرین + امتیاز و تعداد مسئله‌های حل‌شده -->
+    <header class="bg-white/95 backdrop-blur border-2 border-amber-200/80 rounded-3xl p-3.5 sm:p-5 shadow-sm mb-4 sm:mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center text-2xl shadow-sm border-2 border-amber-200">
+            🧪
+          </div>
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl md:text-3xl text-slate-800 leading-tight">
+              کارگاه نسبت و تناسب
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              با هر کلیک، یک مسئله تازه و تصویری بساز!
+            </p>
+          </div>
+        </div>
+
+        <!-- شمارنده ستاره‌ها و دکمه مسئله جدید -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3.5 py-2 flex items-center gap-1.5">
+            <span class="text-lg">⭐</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-600">حل‌شده:</span>
+            <span id="solvedCounter" class="font-extrabold text-base sm:text-lg text-amber-800">۰</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="generateNewProblem()"
+            class="game-btn px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5"
+          >
+            <span>🎲</span>
+            <span>مسئله جدید</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- تب‌های ۴ مهارت ساده و شفاف -->
+      <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2" id="modeTabs"></div>
+    </header>
+
+    <!-- فضای اصلی تمرین -->
+    <main id="workspaceContainer" class="flex-1 flex flex-col"></main>
+
+  </div>
+
+  <script>
+    /**
+     * تبدیل اعداد انگلیسی به فارسی
+     */
+    function toPersian(val) {
+      const digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(val).replace(/\d/g, (d) => digits[Number(d)]);
+    }
+
+    /**
+     * انتخاب تصادفی یک عضو از آرایه (متفاوت از مقدار قبلی در صورت امکان)
+     */
+    function pickRandom(arr, excludeKey = null, currentVal = null) {
+      if (arr.length === 1) return arr[0];
+      const filtered = excludeKey && currentVal !== null
+        ? arr.filter((item) => item[excludeKey] !== currentVal)
+        : arr;
+      const pool = filtered.length > 0 ? filtered : arr;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    /**
+     * ۴ حالت تمرین شفاف، بدون متن شلوغ و با تمرکز بر یک مفهوم در هر لحظه
+     */
+    const MODES = [
+      { id: 'build', title: '۱. ساخت نسبت', icon: '🍋' },
+      { id: 'scale', title: '۲. چند برابر کردن', icon: '⚖️' },
+      { id: 'simplify', title: '۳. ساده کردن نسبت', icon: '✂️' },
+      { id: 'fraction', title: '۴. نسبت و کسر کل', icon: '🧩' }
+    ];
+
+    /**
+     * بانک الگوهای شیرین و ملموس برای تنوع بی‌پایان
+     */
+    const THEMES = [
+      {
+        name: 'شربت لیمو',
+        itemA: 'شربت لیمو',
+        emojiA: '🍋',
+        colorA: 'bg-amber-400 text-slate-950 border-amber-500',
+        chipA: 'bg-amber-400',
+        itemB: 'آب',
+        emojiB: '💧',
+        colorB: 'bg-sky-400 text-slate-950 border-sky-500',
+        chipB: 'bg-sky-400'
+      },
+      {
+        name: 'شربت آلبالو',
+        itemA: 'شربت آلبالو',
+        emojiA: '🍒',
+        colorA: 'bg-rose-500 text-white border-rose-600',
+        chipA: 'bg-rose-500',
+        itemB: 'آب',
+        emojiB: '💧',
+        colorB: 'bg-sky-400 text-slate-950 border-sky-500',
+        chipB: 'bg-sky-400'
+      },
+      {
+        name: 'سالاد میوه',
+        itemA: 'توت‌فرنگی',
+        emojiA: '🍓',
+        colorA: 'bg-rose-500 text-white border-rose-600',
+        chipA: 'bg-rose-500',
+        itemB: 'موز',
+        emojiB: '🍌',
+        colorB: 'bg-yellow-300 text-slate-950 border-yellow-400',
+        chipB: 'bg-yellow-300'
+      },
+      {
+        name: 'سبد تیله',
+        itemA: 'تیله سبز',
+        emojiA: '🟢',
+        colorA: 'bg-emerald-500 text-white border-emerald-600',
+        chipA: 'bg-emerald-500',
+        itemB: 'تیله آبی',
+        emojiB: '🔵',
+        colorB: 'bg-blue-500 text-white border-blue-600',
+        chipB: 'bg-blue-500'
+      }
+    ];
+
+    /**
+     * وضعیت بازی
+     */
+    const state = {
+      mode: 'build',
+      solvedCount: 0,
+      problem: null,
+      feedback: null // { type: 'info' | 'hint' | 'success', text: string }
+    };
+
+    /**
+     * تغییر حالت تمرین
+     */
+    function switchMode(newMode) {
+      state.mode = newMode;
+      generateNewProblem();
+    }
+
+    /**
+     * تولید مسئله تصادفی جدید متناسب با حالت انتخاب‌شده
+     */
+    function generateNewProblem() {
+      const theme = pickRandom(THEMES, 'name', state.problem?.theme?.name);
+
+      if (state.mode === 'build') {
+        // نسبت‌های پایه کوچک و ملموس برای پنجم ابتدایی
+        const pairs = [
+          [1, 2], [2, 3], [3, 2], [1, 3], [3, 4], [2, 5], [4, 3]
+        ];
+        const [targetA, targetB] = pickRandom(pairs);
+        state.problem = {
+          theme,
+          targetA,
+          targetB,
+          userA: 0,
+          userB: 0,
+          solved: false
+        };
+        state.feedback = {
+          type: 'info',
+          text: `با دکمه‌های + و − دقیقاً ${toPersian(targetA)} ${theme.itemA} و ${toPersian(targetB)} ${theme.itemB} در ظرف بگذار.`
+        };
+      } else if (state.mode === 'scale') {
+        // تناسب مستقیم: نسبت پایه کوچک × ضریب (۲، ۳ یا ۴)
+        const bases = [
+          [1, 2], [2, 3], [3, 2], [1, 3], [2, 5], [3, 4]
+        ];
+        const [baseA, baseB] = pickRandom(bases);
+        const mult = pickRandom([2, 3, 4]);
+        const givenA = baseA * mult;
+        const targetB = baseB * mult;
+
+        state.problem = {
+          theme,
+          baseA,
+          baseB,
+          mult,
+          givenA,
+          targetB,
+          userB: 0,
+          solved: false
+        };
+        state.feedback = {
+          type: 'info',
+          text: `دستور ما «${toPersian(baseA)} به ${toPersian(baseB)}» است. حالا ${toPersian(givenA)} ${theme.itemA} داریم؛ چند ${theme.itemB} لازم است؟`
+        };
+      } else if (state.mode === 'simplify') {
+        // ساده‌سازی نسبت به کوچک‌ترین حالت
+        const bases = [
+          [1, 2], [2, 3], [3, 2], [1, 3], [3, 4], [2, 5], [4, 5]
+        ];
+        const [simpA, simpB] = pickRandom(bases);
+        const divisor = pickRandom([2, 3, 4, 5]);
+        const bigA = simpA * divisor;
+        const bigB = simpB * divisor;
+
+        state.problem = {
+          theme,
+          bigA,
+          bigB,
+          simpA,
+          simpB,
+          divisor,
+          userA: bigA,
+          userB: bigB,
+          solved: false
+        };
+        state.feedback = {
+          type: 'info',
+          text: `نسبت «${toPersian(bigA)} به ${toPersian(bigB)}» را با تقسیم کردن بر یک عدد مشترک به کوچک‌ترین نسبت ساده کن.`
+        };
+      } else if (state.mode === 'fraction') {
+        // تشخیص تفاوت نسبت دو جزء و کسر جزء از کل
+        const pairs = [
+          [2, 3], [1, 3], [3, 5], [2, 5], [3, 7], [4, 6]
+        ];
+        const [a, b] = pickRandom(pairs);
+        const total = a + b;
+
+        // ساخت گزینه‌های شفاف برای نسبت A به B
+        const ratioChoices = shuffleArray([
+          { id: 'correct', label: `${toPersian(a)} به ${toPersian(b)}` },
+          { id: 'total', label: `${toPersian(a)} به ${toPersian(total)}` },
+          { id: 'reverse', label: `${toPersian(b)} به ${toPersian(a)}` }
+        ]);
+
+        // ساخت گزینه‌های شفاف برای کسر A از کل (با کسر عمودی زیر هم)
+        const fractionChoices = shuffleArray([
+          { id: 'correct', num: a, den: total },
+          { id: 'part', num: a, den: b },
+          { id: 'other', num: b, den: total }
+        ]);
+
+        state.problem = {
+          theme,
+          a,
+          b,
+          total,
+          ratioChoices,
+          fractionChoices,
+          selectedRatio: '',
+          selectedFraction: '',
+          solved: false
+        };
+        state.feedback = {
+          type: 'info',
+          text: `در تصویر ${toPersian(a)} ${theme.itemA} و ${toPersian(b)} ${theme.itemB} می‌بینی (روی هم ${toPersian(total)} تا). به دو سؤال زیر جواب بده.`
+        };
+      }
+
+      render();
+    }
+
+    /**
+     * رندر کسر استاندارد (صورت بالای خط کسری و مخرج پایین آن)
+     */
+    function renderVerticalFraction(num, den) {
+      return `
+        <span class="math-frac" aria-label="${toPersian(num)} بر روی ${toPersian(den)}">
+          <span class="num">${toPersian(num)}</span>
+          <span class="den">${toPersian(den)}</span>
+        </span>
+      `;
+    }
+
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * ثبت موفقیت در مسئله فعلی (فقط یک بار برای هر مسئله امتیاز می‌دهد)
+     */
+    function markProblemSolved(successMsg) {
+      if (!state.problem.solved) {
+        state.problem.solved = true;
+        state.solvedCount += 1;
+      }
+      state.feedback = { type: 'success', text: successMsg };
+    }
+
+    /* ==================== منطق تعامل حالت ۱: ساخت نسبت ==================== */
+    function changeBuildVal(which, delta) {
+      const p = state.problem;
+      const next = p[which] + delta;
+      if (next < 0 || next > 10) return;
+      p[which] = next;
+
+      if (p.userA === p.targetA && p.userB === p.targetB) {
+        markProblemSolved(`آفرین! نسبت ${toPersian(p.targetA)} به ${toPersian(p.targetB)} را دقیق ساختی.`);
+      } else {
+        p.solved = false;
+        state.feedback = {
+          type: 'info',
+          text: `الان ${toPersian(p.userA)} ${p.theme.itemA} و ${toPersian(p.userB)} ${p.theme.itemB} داری. هدف: ${toPersian(p.targetA)} به ${toPersian(p.targetB)}.`
+        };
+      }
+      render();
+    }
+
+    /* ==================== منطق تعامل حالت ۲: چند برابر کردن ==================== */
+    function changeScaleVal(delta) {
+      const p = state.problem;
+      const next = p.userB + delta;
+      if (next < 0 || next > 20) return;
+      p.userB = next;
+
+      if (p.userB === p.targetB) {
+        markProblemSolved(
+          `عالی! چون ${p.theme.itemA} ${toPersian(p.mult)} برابر شد (${toPersian(p.baseA)} × ${toPersian(p.mult)} = ${toPersian(p.givenA)})، ${p.theme.itemB} هم ${toPersian(p.mult)} برابر شد: ${toPersian(p.baseB)} × ${toPersian(p.mult)} = ${toPersian(p.targetB)}.`
+        );
+      } else if (p.userB === p.baseB + (p.givenA - p.baseA)) {
+        // تشخیص خطای رایج جمع به جای ضرب
+        p.solved = false;
+        state.feedback = {
+          type: 'hint',
+          text: `دقت کن! به جای ضرب کردن، مقدار اضافه را جمع زدی. ببین ${toPersian(p.baseA)} چند برابر شده تا به ${toPersian(p.givenA)} رسیده؟ همان عدد را در ${toPersian(p.baseB)} ضرب کن.`
+        };
+      } else {
+        p.solved = false;
+        state.feedback = {
+          type: 'info',
+          text: `نسبت پایه ${toPersian(p.baseA)} به ${toPersian(p.baseB)} است (${toPersian(p.mult)} برابر شده). الان ${toPersian(p.userB)} ${p.theme.itemB} انتخاب کرده‌ای.`
+        };
+      }
+      render();
+    }
+
+    /* ==================== منطق تعامل حالت ۳: ساده کردن نسبت ==================== */
+    function changeSimplifyVal(which, delta) {
+      const p = state.problem;
+      const next = p[which] + delta;
+      if (next < 1 || next > 25) return;
+      p[which] = next;
+
+      if (p.userA === p.simpA && p.userB === p.simpB) {
+        markProblemSolved(
+          `درست است! هر دو عدد را بر ${toPersian(p.divisor)} تقسیم کردیم و به کوچک‌ترین نسبت هم‌ارزش «${toPersian(p.simpA)} به ${toPersian(p.simpB)}» رسیدیم.`
+        );
+      } else if (p.userA * p.simpB === p.userB * p.simpA && p.userA > p.simpA) {
+        p.solved = false;
+        state.feedback = {
+          type: 'hint',
+          text: `نسبت «${toPersian(p.userA)} به ${toPersian(p.userB)}» هم‌ارزش است، اما هنوز ساده‌تر هم می‌شود!`
+        };
+      } else {
+        p.solved = false;
+        state.feedback = {
+          type: 'info',
+          text: `نسبت اولیه: ${toPersian(p.bigA)} به ${toPersian(p.bigB)}. هر دو عدد را بر یک عدد مشترک تقسیم کن.`
+        };
+      }
+      render();
+    }
+
+    /* ==================== منطق تعامل حالت ۴: نسبت و کسر کل ==================== */
+    function chooseFractionOption(field, choiceId) {
+      const p = state.problem;
+      p[field] = choiceId;
+
+      if (p.selectedRatio === 'correct' && p.selectedFraction === 'correct') {
+        markProblemSolved(
+          `کاملاً دقیق! نسبت ${p.theme.itemA} به ${p.theme.itemB} برابر «${toPersian(p.a)} به ${toPersian(p.b)}» است، اما سهم ${p.theme.itemA} از کل (${toPersian(p.total)} تا) برابر کسر ${renderVerticalFraction(p.a, p.total)} است.`
+        );
+      } else if (p.selectedRatio && p.selectedFraction) {
+        p.solved = false;
+        if (p.selectedRatio !== 'correct') {
+          state.feedback = {
+            type: 'hint',
+            text: `در سؤال اول، «نسبت» دو جزء را با هم مقایسه می‌کند: ${toPersian(p.a)} ${p.theme.itemA} در برابر ${toPersian(p.b)} ${p.theme.itemB}.`
+          };
+        } else {
+          state.feedback = {
+            type: 'hint',
+            text: `نسبت را درست زدی! در سؤال دوم حواست باشد کسر «سهم از کل» را می‌پرسد و کل واحدها ${toPersian(p.total)} تاست.`
+          };
+        }
+      }
+      render();
+    }
+
+    /* ==================== کمکی‌های بصری (نمایش مهره‌های رنگی برای درک دیداری) ==================== */
+    function renderVisualChips(count, emoji, chipClass) {
+      if (count <= 0) {
+        return `<span class="text-xs text-slate-400 font-bold py-2">خالی (۰)</span>`;
+      }
+      const items = [];
+      for (let i = 0; i < count; i++) {
+        items.push(`
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full ${chipClass} flex items-center justify-center text-base sm:text-lg shadow-sm border border-black/10 animate-pop">
+            ${emoji}
+          </span>
+        `);
+      }
+      return items.join('');
+    }
+
+    function renderFeedbackBanner() {
+      const fb = state.feedback;
+      if (!fb) return '';
+      const styles = {
+        info: 'bg-sky-50 border-sky-200 text-sky-950',
+        hint: 'bg-amber-50 border-amber-300 text-amber-950',
+        success: 'bg-emerald-50 border-emerald-400 text-emerald-950'
+      };
+      const icons = { info: '💡', hint: '🔍', success: '🎉' };
+
+      return `
+        <div class="rounded-2xl border-2 ${styles[fb.type]} p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-2xl leading-none select-none">${icons[fb.type]}</span>
+            <p class="text-sm sm:text-base font-bold leading-relaxed">${fb.text}</p>
+          </div>
+          ${
+            state.problem.solved
+              ? `<button
+                  type="button"
+                  onclick="generateNewProblem()"
+                  class="game-btn shrink-0 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm"
+                >
+                  بعدی ←
+                </button>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    /* ==================== رندر هر حالت ==================== */
+    function renderBuildMode() {
+      const p = state.problem;
+      return `
+        <section class="bg-white rounded-3xl border-2 border-amber-200/90 p-4 sm:p-6 shadow-sm space-y-5 flex-1">
+          <!-- کارت هدف بزرگ و واضح -->
+          <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-amber-800">نسبت هدف</div>
+              <div class="font-display text-2xl sm:text-3xl text-slate-900">
+                ${toPersian(p.targetA)} ${p.theme.itemA} به ${toPersian(p.targetB)} ${p.theme.itemB}
+              </div>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-white border border-amber-200 font-extrabold text-xl text-amber-900">
+              ${toPersian(p.targetA)} : ${toPersian(p.targetB)}
+            </div>
+          </div>
+
+          <!-- دو ستون بصری و دکمه‌های + و - -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- جزء اول -->
+            <div class="rounded-3xl bg-slate-50 border-2 border-slate-200/80 p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-base sm:text-lg text-slate-800">${p.theme.emojiA} ${p.theme.itemA}</span>
+                <span class="text-xl font-extrabold text-slate-900">${toPersian(p.userA)}</span>
+              </div>
+              <div class="min-h-[76px] bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center gap-1.5">
+                ${renderVisualChips(p.userA, p.theme.emojiA, p.theme.chipA)}
+              </div>
+              <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="changeBuildVal('userA', -1)" class="game-btn w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-2xl">−</button>
+                <button type="button" onclick="changeBuildVal('userA', 1)" class="game-btn w-12 h-12 rounded-2xl border-2 font-extrabold text-2xl ${p.theme.colorA}">+</button>
+              </div>
+            </div>
+
+            <!-- جزء دوم -->
+            <div class="rounded-3xl bg-slate-50 border-2 border-slate-200/80 p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-base sm:text-lg text-slate-800">${p.theme.emojiB} ${p.theme.itemB}</span>
+                <span class="text-xl font-extrabold text-slate-900">${toPersian(p.userB)}</span>
+              </div>
+              <div class="min-h-[76px] bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center gap-1.5">
+                ${renderVisualChips(p.userB, p.theme.emojiB, p.theme.chipB)}
+              </div>
+              <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="changeBuildVal('userB', -1)" class="game-btn w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-2xl">−</button>
+                <button type="button" onclick="changeBuildVal('userB', 1)" class="game-btn w-12 h-12 rounded-2xl border-2 font-extrabold text-2xl ${p.theme.colorB}">+</button>
+              </div>
+            </div>
+          </div>
+
+          ${renderFeedbackBanner()}
+        </section>
+      `;
+    }
+
+    function renderScaleMode() {
+      const p = state.problem;
+      return `
+        <section class="bg-white rounded-3xl border-2 border-amber-200/90 p-4 sm:p-6 shadow-sm space-y-5 flex-1">
+          <!-- مقایسه دستور کوچک با ظرف بزرگ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-amber-800">دستور پایه</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">
+                ${toPersian(p.baseA)} ${p.theme.itemA}  ←  ${toPersian(p.baseB)} ${p.theme.itemB}
+              </div>
+            </div>
+
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-sky-800">سفارش جدید (${toPersian(p.mult)} برابر)</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">
+                ${toPersian(p.givenA)} ${p.theme.itemA}  ←  <span class="text-sky-700 underline decoration-2">${toPersian(p.userB)}</span> ${p.theme.itemB}
+              </div>
+            </div>
+          </div>
+
+          <!-- نمایش دسته‌های بصری برای درک ضرب -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-3xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+              <div class="font-extrabold text-sm text-slate-700">
+                ${p.theme.itemA} (آماده: ${toPersian(p.givenA)} تا)
+              </div>
+              <div class="min-h-[82px] bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center gap-1.5">
+                ${renderVisualChips(p.givenA, p.theme.emojiA, p.theme.chipA)}
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-slate-50 border-2 border-sky-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-slate-800">تعداد ${p.theme.itemB} را تنظیم کن:</span>
+                <span class="text-xl font-extrabold text-sky-700">${toPersian(p.userB)}</span>
+              </div>
+              <div class="min-h-[82px] bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center gap-1.5">
+                ${renderVisualChips(p.userB, p.theme.emojiB, p.theme.chipB)}
+              </div>
+              <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="changeScaleVal(-1)" class="game-btn w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-2xl">−</button>
+                <button type="button" onclick="changeScaleVal(1)" class="game-btn w-12 h-12 rounded-2xl border-2 font-extrabold text-2xl ${p.theme.colorB}">+</button>
+              </div>
+            </div>
+          </div>
+
+          ${renderFeedbackBanner()}
+        </section>
+      `;
+    }
+
+    function renderSimplifyMode() {
+      const p = state.problem;
+      return `
+        <section class="bg-white rounded-3xl border-2 border-amber-200/90 p-4 sm:p-6 shadow-sm space-y-5 flex-1">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-amber-800">نسبت بزرگ اولیه</div>
+              <div class="font-display text-2xl sm:text-3xl text-slate-900">
+                ${toPersian(p.bigA)} ${p.theme.itemA} به ${toPersian(p.bigB)} ${p.theme.itemB}
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-amber-200">
+              هدف: کوچک‌ترین عددهای هم‌ارزش
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-3xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-500">${p.theme.emojiA} ${p.theme.itemA}</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-1">${toPersian(p.userA)}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeSimplifyVal('userA', -1)" class="game-btn w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-2xl">−</button>
+                <button type="button" onclick="changeSimplifyVal('userA', 1)" class="game-btn w-12 h-12 rounded-2xl border-2 font-extrabold text-2xl ${p.theme.colorA}">+</button>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-500">${p.theme.emojiB} ${p.theme.itemB}</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-1">${toPersian(p.userB)}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeSimplifyVal('userB', -1)" class="game-btn w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-2xl">−</button>
+                <button type="button" onclick="changeSimplifyVal('userB', 1)" class="game-btn w-12 h-12 rounded-2xl border-2 font-extrabold text-2xl ${p.theme.colorB}">+</button>
+              </div>
+            </div>
+          </div>
+
+          ${renderFeedbackBanner()}
+        </section>
+      `;
+    }
+
+    function renderFractionMode() {
+      const p = state.problem;
+      return `
+        <section class="bg-white rounded-3xl border-2 border-amber-200/90 p-4 sm:p-6 shadow-sm space-y-5 flex-1">
+          <!-- نمایش یکپارچه کل مجموعه -->
+          <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold">
+              <span>${p.theme.emojiA} ${p.theme.itemA}: ${toPersian(p.a)} تا</span>
+              <span>${p.theme.emojiB} ${p.theme.itemB}: ${toPersian(p.b)} تا</span>
+              <span class="px-3 py-1 rounded-full bg-slate-200 text-slate-800">کل: ${toPersian(p.total)} تا</span>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+              ${renderVisualChips(p.a, p.theme.emojiA, p.theme.chipA)}
+              ${renderVisualChips(p.b, p.theme.emojiB, p.theme.chipB)}
+            </div>
+          </div>
+
+          <!-- دو سؤال دکمه‌ای کوتاه -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 space-y-2.5">
+              <div class="font-extrabold text-slate-800 text-sm sm:text-base">
+                ۱) نسبت ${p.theme.itemA} به ${p.theme.itemB}؟
+              </div>
+              <div class="flex flex-col gap-2">
+                ${p.ratioChoices
+                  .map((c) => {
+                    const active = p.selectedRatio === c.id;
+                    return `
+                      <button
+                        type="button"
+                        onclick="chooseFractionOption('selectedRatio', '${c.id}')"
+                        class="game-btn py-2.5 px-3 rounded-xl border-2 font-extrabold text-sm ${
+                          active
+                            ? 'bg-amber-400 border-amber-600 text-slate-950'
+                            : 'bg-white border-amber-200 text-slate-800 hover:bg-amber-50'
+                        }"
+                      >
+                        ${c.label}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-sky-50/60 border-2 border-sky-200 space-y-2.5">
+              <div class="font-extrabold text-slate-800 text-sm sm:text-base">
+                ۲) چه کسری از کل، ${p.theme.itemA} است؟
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                ${p.fractionChoices
+                  .map((c) => {
+                    const active = p.selectedFraction === c.id;
+                    return `
+                      <button
+                        type="button"
+                        onclick="chooseFractionOption('selectedFraction', '${c.id}')"
+                        class="game-btn py-2.5 px-2 rounded-xl border-2 font-extrabold text-base sm:text-lg flex items-center justify-center ${
+                          active
+                            ? 'bg-sky-400 border-sky-600 text-slate-950'
+                            : 'bg-white border-sky-200 text-slate-800 hover:bg-sky-50'
+                        }"
+                      >
+                        ${renderVerticalFraction(c.num, c.den)}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </div>
+
+          ${renderFeedbackBanner()}
+        </section>
+      `;
+    }
+
+    /**
+     * رندر کامل صفحه
+     */
+    function render() {
+      document.getElementById('solvedCounter').textContent = toPersian(state.solvedCount);
+
+      const tabsEl = document.getElementById('modeTabs');
+      tabsEl.innerHTML = MODES.map((m) => {
+        const active = state.mode === m.id;
+        return `
+          <button
+            type="button"
+            onclick="switchMode('${m.id}')"
+            class="game-btn py-2.5 px-2.5 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 ${
+              active
+                ? 'bg-amber-400 border-amber-500 text-slate-950'
+                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50'
+            }"
+          >
+            <span>${m.icon}</span>
+            <span>${m.title}</span>
+          </button>
+        `;
+      }).join('');
+
+      const container = document.getElementById('workspaceContainer');
+      if (state.mode === 'build') {
+        container.innerHTML = renderBuildMode();
+      } else if (state.mode === 'scale') {
+        container.innerHTML = renderScaleMode();
+      } else if (state.mode === 'simplify') {
+        container.innerHTML = renderSimplifyMode();
+      } else if (state.mode === 'fraction') {
+        container.innerHTML = renderFractionMode();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generateNewProblem();
+    });
+  </script>
+</body>
+</html>
